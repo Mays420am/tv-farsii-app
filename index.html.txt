@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TV Farsii | پنل شیشه‌ای اشتراک</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-bg-hover: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.24);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      padding: 16px 14px 36px;
+      position: relative;
+    }
+
+    /* پس‌زمینه نئونی شیشه‌ای */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+    .orb-1 {
+      width: 240px;
+      height: 240px;
+      background: #2563eb;
+      top: -60px;
+      right: -60px;
+    }
+    .orb-2 {
+      width: 220px;
+      height: 220px;
+      background: #7c3aed;
+      bottom: 40px;
+      left: -70px;
+    }
+    .orb-3 {
+      width: 160px;
+      height: 160px;
+      background: #06b6d4;
+      top: 42%;
+      left: 35%;
+      opacity: 0.22;
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      border-top-color: var(--glass-highlight);
+      border-radius: 22px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* هدر */
+    .header {
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 15%, var(--accent-1) 65%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .discount-pill {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(56, 189, 248, 0.18));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: none;
+    }
+    .discount-pill.active {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* نوار تب‌ها بدون رفرش و بدون پیام جدید */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      padding: 6px;
+      margin-bottom: 16px;
+      border-radius: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 4px;
+      border-radius: 13px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn span.icon {
+      font-size: 1.05rem;
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* صفحات داخلی */
+    .view {
+      display: none;
+      animation: fadeSlide 0.25s ease;
+    }
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.65;
+    }
+
+    /* کارت‌های پکیج */
+    .packages-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .pkg-card {
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pkg-card:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .pkg-card.selected {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.16));
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4), 0 12px 28px rgba(14, 165, 233, 0.2);
+    }
+
+    .pkg-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .pkg-days {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .price-box {
+      text-align: left;
+    }
+
+    .old-price {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      text-decoration: line-through;
+      margin-left: 6px;
+    }
+
+    .final-price {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    /* باکس پرداخت پی‌پال پس از انتخاب پکیج */
+    .checkout-box {
+      margin-top: 14px;
+      padding: 16px;
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+    .checkout-box.show {
+      display: block;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 10px 0 14px;
+      font-size: 0.84rem;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      direction: rtl;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 13px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #06101d;
+      background: linear-gradient(135deg, var(--accent-1), #60a5fa, var(--accent-2));
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+
+    .info-panel {
+      padding: 18px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.88rem;
+    }
+    .price-row:last-child {
+      border-bottom: none;
+    }
+
+    textarea, input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      outline: none;
+      margin-bottom: 12px;
+      resize: vertical;
+    }
+    textarea:focus, input:focus {
+      border-color: var(--accent-1);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #ecfdf5;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <div class="app-container">
+    <!-- هدر -->
+    <div class="glass-card header">
+      <div>
+        <div class="brand-title">TV Farsii</div>
+        <div class="brand-sub">پنل اشتراک، تست ۲۴ ساعته و پشتیبانی</div>
+      </div>
+      <div id="discountBadge" class="discount-pill">🎉 ۱۰٪ تخفیف فعال</div>
+    </div>
+
+    <!-- تب‌های تعاملی -->
+    <div class="glass-card nav-tabs">
+      <button class="tab-btn active" data-tab="buy" onclick="switchTab('buy')">
+        <span class="icon">🛒</span>
+        <span>خرید پکیج</span>
+      </button>
+      <button class="tab-btn" data-tab="prices" onclick="switchTab('prices')">
+        <span class="icon">💶</span>
+        <span>قیمت‌ها</span>
+      </button>
+      <button class="tab-btn" data-tab="test" onclick="switchTab('test')">
+        <span class="icon">🎁</span>
+        <span>تست ۲۴h</span>
+      </button>
+      <button class="tab-btn" data-tab="support" onclick="switchTab('support')">
+        <span class="icon">💬</span>
+        <span>پشتیبانی</span>
+      </button>
+    </div>
+
+    <!-- تب ۱: خرید پکیج -->
+    <div id="view-buy" class="view active">
+      <div class="section-title">
+        <span>پکیج اشتراک را انتخاب کنید</span>
+      </div>
+      <div class="packages-grid" id="packagesList"></div>
+
+      <div id="checkoutBox" class="glass-card checkout-box">
+        <div id="checkoutSummary" style="font-size: 0.88rem; font-weight: 700; line-height: 1.7;"></div>
+        <div class="copy-row">
+          <span id="paypalEmailText">Maysam.tayee7@gmail.com</span>
+          <button class="copy-btn" onclick="copyText('Maysam.tayee7@gmail.com', 'ایمیل پی‌پال کپی شد')">کپی ایمیل</button>
+        </div>
+        <p class="section-note" style="margin-bottom: 12px;">
+          پس از زدن دکمه زیر، درخواست شما برای ادمین ثبت می‌شود و در چت ربات عکس/اسکرین‌شات رسید واریز را ارسال می‌کنید.
+        </p>
+        <button class="primary-btn" onclick="submitPurchase()">ثبت سفارش و ادامه در ربات</button>
+        <button class="secondary-btn" onclick="resetSelection()">تغییر پکیج</button>
+      </div>
+    </div>
+
+    <!-- تب ۲: لیست قیمت‌ها -->
+    <div id="view-prices" class="view">
+      <div class="glass-card info-panel">
+        <div class="section-title">
+          <span>لیست پکیج‌های اشتراک TV Farsii</span>
+        </div>
+        <div id="pricesTable"></div>
+        <p id="discountInfoNote" class="section-note" style="margin-top: 12px; margin-bottom: 0; color: #a7f3d0;"></p>
+      </div>
+    </div>
+
+    <!-- تب ۳: تست رایگان ۲۴ ساعته -->
+    <div id="view-test" class="view">
+      <div class="glass-card info-panel">
+        <div class="section-title">
+          <span>🎁 تست رایگان ۲۴ ساعته</span>
+        </div>
+        <p class="section-note">
+          می‌خواهید کیفیت پخش را قبل از خرید اشتراک تست کنید؟ درخواست تست رایگان ۲۴ ساعته را ثبت کنید تا پشتیبانی برای شما فعال کند.
+        </p>
+        <input id="testDeviceNote" type="text" placeholder="مدل دستگاه یا اپلیکیشن (اختیاری، مثلاً Smart TV / Android)" />
+        <button class="primary-btn" onclick="submitFreeTest()">ارسال درخواست تست رایگان</button>
+      </div>
+    </div>
+
+    <!-- تب ۴: پشتیبانی -->
+    <div id="view-support" class="view">
+      <div class="glass-card info-panel">
+        <div class="section-title">
+          <span>💬 ارتباط با پشتیبانی</span>
+        </div>
+        <p class="section-note">
+          سوال یا مشکلی دارید؟ پیام خود را بنویسید تا مستقیم به پشتیبانی ارسال شود یا از طریق آیدی <b>@TV_FARSII</b> پیام دهید.
+        </p>
+        <textarea id="supportMessage" rows="4" placeholder="پیام خود را اینجا بنویسید..."></textarea>
+        <button class="primary-btn" onclick="submitSupport()">ارسال پیام به پشتیبانی</button>
+        <button class="secondary-btn" onclick="copyText('@TV_FARSII', 'آیدی پشتیبانی کپی شد')">کپی آیدی @TV_FARSII</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#070b14');
+        tg.setBackgroundColor('#070b14');
+      } catch (e) {}
+    }
+
+    const PAYPAL_EMAIL = "Maysam.tayee7@gmail.com";
+    const DISCOUNT_PERCENT = 10;
+    const DISCOUNT_END_DATE = new Date("2027-12-31T23:59:59+01:00");
+
+    const PACKAGES = [
+      { key: "1m", label: "یک‌ماهه", days: 30, base: 9.99 },
+      { key: "3m", label: "سه‌ماهه", days: 90, base: 24.99 },
+      { key: "6m", label: "شش‌ماهه", days: 180, base: 39.99 },
+      { key: "12m", label: "یک‌ساله", days: 365, base: 69.99 }
+    ];
+
+    let selectedPkgKey = null;
+
+    function isDiscountActive() {
+      return new Date() <= DISCOUNT_END_DATE;
+    }
+
+    function calcFinalPrice(base) {
+      if (!isDiscountActive()) return base.toFixed(2);
+      const val = (base * (100 - DISCOUNT_PERCENT)) / 100
